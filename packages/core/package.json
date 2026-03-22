@@ -1,0 +1,30 @@
+{
+  "name": "@harness/core",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Core schema, project detection, and Handlebars template engine for harness engineering",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": ["dist", "templates"],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "handlebars": "^4.7.8",
+    "fs-extra": "^11.2.0"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^20.14.10",
+    "typescript": "^5.5.2",
+    "vitest": "^2.0.3"
+  }
+}

@@ -1,0 +1,95 @@
+# Project: {{projectName}}
+{{#if isMultiRepo}}
+
+## System Context
+
+This is the **{{roleLabel}}** repository in a distributed system.
+
+| Dimension | Value |
+|-----------|-------|
+| Role | {{roleLabel}} |
+| Tech Stack | {{techStackLabel}} |
+{{#each peers}}| Peer Repo | `{{this.name}}` ({{this.role}}) |
+{{/each}}{{#each contracts}}| API Contract | `{{this.name}}` — {{this.source}}{{#if this.owner}} *(owner)*{{/if}} |
+{{/each}}
+{{/if}}
+
+## Architecture
+
+- **Tech Stack**: {{techStackLabel}}
+- **Dependency Layer Rule**: {{layerRule}}
+- Each layer MUST ONLY import from layers listed to its left. Never violate this.
+
+### Layer Mapping
+
+| Layer | Path(s) | Responsibility |
+|-------|---------|----------------|
+{{#each layerRows}}| **{{this.layer}}** | `{{this.path}}` | {{this.description}} |
+{{/each}}
+
+## Code Conventions
+
+- **Language**: {{languageLabel}}
+- **Tests**: Co-located as `*.test.{{testExtension}}` next to source files
+- **Module API**: Every module directory must expose its public API via `index.{{sourceExtension}}`
+- **Configuration**: Never read `process.env` directly outside the config layer
+
+## Agent Workflow
+
+### Before Every Task
+
+1. Re-read this file (`CLAUDE.md`) to refresh project context
+2. Read `docs/MAP.md` for current directory structure
+3. Read `docs/architecture/overview.md` for architectural decisions
+4. Run `{{testCommand}}` — all tests must pass before you start
+{{#if contractValidateCommand}}5. Run `{{contractValidateCommand}}` — API contract must be in sync with implementation
+{{/if}}
+
+### After Every Task
+
+1. Update `docs/MAP.md` if you added, removed, or moved any files
+2. Run `{{testCommand}}` — all tests must pass
+3. Run `{{lintCommand}}` — no linting errors
+4. Update documentation if observable behavior changed
+{{#if isContractOwner}}5. If you changed any API endpoints: update `{{contractPath}}` accordingly
+6. Run `{{contractTestCommand}}` — controller/handler must match spec
+{{/if}}{{#if isContractConsumer}}5. NEVER manually edit `{{generatedClientPath}}` — it is auto-generated from the API contract
+{{/if}}
+
+## Architectural Constraints
+
+{{#each constraints}}- {{this}}
+{{/each}}
+{{#if isMultiRepo}}
+
+## Cross-Repo Rules
+
+{{#if isContractOwner}}
+This repo **owns** the API contract at `{{contractPath}}`.
+
+- Any controller or endpoint change **MUST** be reflected in the contract spec immediately
+- Run `{{contractTestCommand}}` after every controller change before committing
+- Breaking API changes require: (1) version bump in the contract, (2) entry in `docs/api-changelog.md`
+- Communicate breaking changes to all consuming teams before merging to main
+{{/if}}
+{{#if isContractConsumer}}
+This repo **consumes** the API contract from `{{contractSource}}`.
+
+- NEVER manually edit `{{generatedClientPath}}` — run `{{contractGenerateCommand}}` to regenerate
+- All API response types must originate from the contract, never hand-written duplicates
+- To request a new or modified endpoint: create a file in `docs/api-requests/` and coordinate with the backend team
+- If the contract is stale, run `{{contractFetchCommand}}` to update it
+{{/if}}
+{{else}}
+
+No cross-repo dependencies — this is a standalone repository.
+{{/if}}
+
+## Do NOT
+
+- Import from a higher layer into a lower layer
+- Add new dependencies without documenting the reason in `docs/architecture/decisions/`
+- Skip writing tests for new functions or modules
+- Hard-code URLs, secrets, or environment values outside the config layer
+{{#if generatedDirs}}- Manually edit files in `{{generatedDirs}}` — they are auto-generated
+{{/if}}

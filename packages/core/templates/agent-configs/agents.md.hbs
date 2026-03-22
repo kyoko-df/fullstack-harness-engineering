@@ -1,0 +1,65 @@
+# Project: {{projectName}}
+
+## Repository Overview
+
+{{#if isMultiRepo}}
+This is the **{{roleLabel}}** repository in a distributed system ({{techStackLabel}}).
+
+Peer repositories:
+{{#each peers}}- `{{this.name}}` — {{this.role}}
+{{/each}}
+
+API Contracts:
+{{#each contracts}}- `{{this.name}}` ({{this.type}}): {{this.source}}{{#if this.owner}} — **this repo owns this contract**{{/if}}
+{{/each}}
+{{else}}
+A standalone {{techStackLabel}} application.
+{{/if}}
+
+## Tech Stack
+
+- **Framework**: {{framework}}
+- **Language**: {{languageLabel}}
+- **Package Manager**: {{packageManager}}
+
+## Workspace Layout
+
+```
+{{#each layerRows}}{{this.path}}/   # {{this.layer}} layer — {{this.description}}
+{{/each}}
+```
+
+## Critical Rules
+
+1. **Dependency direction**: {{layerRule}}
+2. Never import from a higher layer into a lower layer
+3. Every new function needs at least one co-located test
+4. Public APIs exposed only through barrel `index.{{sourceExtension}}` files
+{{#if isContractOwner}}5. This repo owns `{{contractPath}}` — update it on every endpoint change{{/if}}
+{{#if isContractConsumer}}5. Never hand-edit `{{generatedClientPath}}` — it is generated from the contract{{/if}}
+
+## Pre-Task Checklist
+
+- [ ] Read `docs/MAP.md`
+- [ ] Run `{{testCommand}}`
+{{#if contractValidateCommand}}- [ ] Run `{{contractValidateCommand}}`
+{{/if}}- [ ] Identify which layer(s) the task touches
+
+## Post-Task Checklist
+
+- [ ] Updated `docs/MAP.md` if files were added/removed/moved
+- [ ] `{{testCommand}}` passes
+- [ ] `{{lintCommand}}` passes
+- [ ] New public exports added to `index.{{sourceExtension}}`
+{{#if isContractOwner}}- [ ] Updated `{{contractPath}}` if endpoints changed
+{{/if}}
+
+## Allowed Commands
+
+```bash
+{{testCommand}}          # Run all tests
+{{lintCommand}}          # Lint the codebase
+{{buildCommand}}         # Build the project
+{{#if contractValidateCommand}}{{contractValidateCommand}}   # Validate API contract
+{{/if}}
+```

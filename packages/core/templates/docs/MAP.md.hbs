@@ -1,0 +1,61 @@
+# Codebase Map — {{projectName}}
+
+> **For AI Agents**: Read this file before starting any task.
+> **Keep this file up-to-date**: Update it whenever you add, remove, or move files or directories.
+
+## Project Overview
+
+| Property | Value |
+|----------|-------|
+| Role | {{roleLabel}} |
+| Tech Stack | {{techStackLabel}} |
+| Last Updated | {{updatedAt}} |
+
+## Dependency Layer Order
+
+```
+{{layerDiagram}}
+```
+
+Each layer may ONLY import from layers to its left.
+
+## Directory Structure
+
+```
+{{projectName}}/
+{{#each layerRows}}├── {{this.path}}/       # {{this.layer}}: {{this.description}}
+{{/each}}
+```
+
+> Update the tree above as the project grows.
+
+## Layer Responsibilities
+
+{{#each layerRows}}
+### `{{this.path}}/` — {{this.layer}} layer
+
+- **Responsibility**: {{this.description}}
+- **May import from**: {{this.mayImportFrom}}
+- **Must NOT import from**: {{this.mustNotImportFrom}}
+
+{{/each}}
+
+## Key Conventions
+
+- Tests co-located as `*.test.{{testExtension}}` next to source files
+- Public APIs exported through barrel `index.{{sourceExtension}}` at each module root
+- Configuration read only through the `config` layer — never `process.env` directly in business logic
+- Dependencies documented in `docs/architecture/decisions/` (ADRs)
+
+## Cross-Repo Connections
+
+{{#if contracts}}
+{{#each contracts}}- **{{this.name}}** (`{{this.type}}`): `{{this.source}}`{{#if this.owner}} — *owned by this repo*{{/if}}
+{{/each}}
+{{else}}
+None — this is a standalone repository.
+{{/if}}
+
+## Architecture Decisions
+
+See `docs/architecture/decisions/` for Architecture Decision Records (ADRs).

@@ -1,0 +1,56 @@
+# Architecture Overview — {{projectName}}
+
+> Update this document when significant architectural decisions are made.
+
+## System Role
+
+{{roleLabel}}: {{techStackLabel}}
+
+{{#if isMultiRepo}}
+## System Context (Multi-Repo)
+
+This repository is part of a larger distributed system.
+
+| Repository | Role | Connection |
+|-----------|------|-----------|
+| *(this repo)* `{{projectName}}` | {{roleLabel}} | — |
+{{#each peers}}| `{{this.name}}` | {{this.role}} | {{../contractLabel}} |
+{{/each}}
+
+{{/if}}
+
+## Dependency Layering
+
+```
+{{layerDiagram}}
+```
+
+### Rules
+
+- Each layer may only import from layers to its left
+- Violations are enforced by custom linters and structural tests
+- No exceptions — if you feel you need one, create an ADR explaining why
+
+### Layer Purposes
+
+{{#each layerRows}}
+**{{this.layer}}** (`{{this.path}}/`)
+: {{this.description}}
+
+{{/each}}
+
+## Key Architectural Decisions
+
+See `docs/architecture/decisions/` for all ADRs.
+
+| # | Decision | Status |
+|---|----------|--------|
+| 001 | Initial architecture setup | Accepted |
+
+## Technology Choices
+
+| Concern | Choice | Reason |
+|---------|--------|--------|
+| Framework | {{framework}} | — |
+| Language | {{languageLabel}} | — |
+| Testing | {{testFramework}} | — |

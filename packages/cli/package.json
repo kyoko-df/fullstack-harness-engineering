@@ -1,0 +1,32 @@
+{
+  "name": "create-harness",
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Interactive CLI to bootstrap Harness Engineering for fullstack projects",
+  "bin": {
+    "create-harness": "./dist/index.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf dist",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "@harness/core": "workspace:*",
+    "@inquirer/prompts": "^5.3.8",
+    "chalk": "^5.3.0",
+    "commander": "^12.1.0",
+    "fs-extra": "^11.2.0",
+    "ora": "^8.0.1"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/node": "^20.14.10",
+    "typescript": "^5.5.2",
+    "vitest": "^2.0.3"
+  }
+}
