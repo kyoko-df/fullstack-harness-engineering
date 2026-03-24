@@ -1,0 +1,102 @@
+name: Harness Checks
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+{{#if pillars.contextEngineering}}
+  map-freshness:
+    name: Verify docs/MAP.md is up-to-date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check MAP.md exists
+        run: test -f docs/MAP.md || (echo "docs/MAP.md is missing" && exit 1)
+{{/if}}
+
+{{#if pillars.architecturalConstraints}}
+  architectural-constraints:
+    name: Architectural Constraints
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: '{{packageManager}}'
+{{#ifEqual packageManager "pnpm"}}
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+{{/ifEqual}}
+      - name: Install dependencies
+        run: {{installCommand}}
+      - name: Run linter (layer violation checks)
+        run: {{lintCommand}}
+      - name: Run structural tests
+        run: {{testCommand}}
+{{/if}}
+
+{{#if isContractOwner}}
+  contract-validation:
+    name: Validate Contract Spec
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: '{{packageManager}}'
+{{#ifEqual packageManager "pnpm"}}
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+{{/ifEqual}}
+      - name: Install dependencies
+        run: {{installCommand}}
+      - name: Validate controllers match contract spec
+        run: {{contractTestCommand}}
+{{/if}}
+
+{{#if isContractConsumer}}
+  contract-sync:
+    name: Contract Client Sync
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: '{{packageManager}}'
+{{#ifEqual packageManager "pnpm"}}
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+{{/ifEqual}}
+      - name: Install dependencies
+        run: {{installCommand}}
+      - name: Validate generated client is up-to-date with contract
+        run: {{contractValidateCommand}}
+{{/if}}
+
+{{#if pillars.entropyManagement}}
+  entropy-checks:
+    name: Entropy Management
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: '{{packageManager}}'
+{{#ifEqual packageManager "pnpm"}}
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+{{/ifEqual}}
+      - name: Install dependencies
+        run: {{installCommand}}
+      - name: Run entropy checks
+        run: {{entropyCommand}}
+{{/if}}

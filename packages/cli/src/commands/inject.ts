@@ -19,6 +19,7 @@ import {
   promptRole,
 } from '../prompts/index.js';
 import { generateContextFiles } from '../generators/context.js';
+import { generateCIFiles } from '../generators/ci.js';
 
 export async function runInject(targetPath?: string): Promise<void> {
   const projectPath = resolve(targetPath ?? process.cwd());
@@ -92,6 +93,7 @@ export async function runInject(targetPath?: string): Promise<void> {
 
   try {
     generateContextFiles(config);
+    generateCIFiles(config);
     writeManifest(projectPath, configToManifest(config));
     genSpinner.succeed('Harness files generated successfully!');
   } catch (err) {
@@ -114,6 +116,12 @@ export async function runInject(targetPath?: string): Promise<void> {
     console.log(chalk.green('    docs/architecture/overview.md'));
     console.log(chalk.green('    docs/architecture/decisions/001-initial-architecture.md'));
     console.log(chalk.green('    .harness/manifest.json'));
+  }
+
+  if (ci === 'github-actions') {
+    console.log(chalk.green('    .github/workflows/harness-checks.yml'));
+  } else if (ci === 'gitlab-ci') {
+    console.log(chalk.green('    .gitlab-ci-harness.yml'));
   }
 
   console.log('\n' + chalk.bold('Next steps:'));
