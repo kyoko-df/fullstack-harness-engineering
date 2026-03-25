@@ -9,7 +9,7 @@
 |----------|-------|
 | Role | Monorepo — CLI Tool + Supporting Packages |
 | Tech Stack | TypeScript (ESM, NodeNext) + pnpm workspaces + Turborepo |
-| Last Updated | 2026-03-22 |
+| Last Updated | 2026-03-26 |
 
 ## Workspace Layout
 
@@ -20,10 +20,9 @@ fullstack-harness-engineering/
 │   ├── cli/                # create-harness — interactive CLI tool
 │   ├── linters/            # eslint-plugin-harness — custom ESLint rules
 │   └── structural-tests/   # @harness/structural-tests — ArchUnit-style tests
-├── templates/              # Full project templates scaffolded by CLI (Phase 2+)
-│   ├── nextjs-fullstack/
-│   ├── react-springboot/
-│   └── react-node/
+├── templates/              # Full project templates scaffolded by CLI
+│   ├── nextjs-fullstack/   # ✅ Next.js App Router + Prisma + layered architecture
+│   └── react-node/         # ✅ React/Vite + Express monorepo (pnpm workspaces)
 ├── docs/                   # VitePress documentation site (Phase 4)
 │   └── MAP.md              # (this file)
 ├── shared/                 # Reference CI configs, hooks (Phase 3)
@@ -70,14 +69,14 @@ packages/cli/
     ├── index.ts              # CLI entry (shebang, Commander.js setup)
     ├── commands/
     │   ├── inject.ts         # --inject flow: detect → prompt → generate → write manifest
-    │   └── create.ts         # create flow: stub (Phase 2)
+    │   └── create.ts         # create flow: select template → copySync → print next steps
     ├── prompts/
     │   └── index.ts          # @inquirer/prompts wrappers (typed prompt functions)
     └── generators/
         └── context.ts        # Builds template context + calls generateContextFiles()
 ```
 
-**Package boundary**: May import from `@harness/core`. Must NOT import from `packages/linters` or `packages/structural-tests`.
+**Package boundary**: May import from `@harness/core` and `fs-extra`. Must NOT import from `packages/linters` or `packages/structural-tests`.
 
 ## Package: `eslint-plugin-harness` (`packages/linters/`)
 
@@ -150,3 +149,42 @@ Types/Schema → Core Logic → CLI (leaf)
 ```
 
 `@harness/core` ← `create-harness` (one-way only)
+
+## Templates (`templates/`)
+
+Not pnpm workspace packages — copied verbatim into new projects by `create-harness create`.
+
+### `templates/nextjs-fullstack/`
+
+```
+src/
+├── types/          # Shared TypeScript types (Layer 0)
+├── config/         # env.ts + db.ts — only process.env access (Layer 1)
+├── repository/     # Prisma CRUD functions (Layer 2)
+├── service/        # Business logic (Layer 3)
+└── app/
+    ├── api/        # Next.js Route Handlers (Runtime layer)
+    ├── layout.tsx
+    └── page.tsx
+scripts/entropy/    # doc-consistency, dead-code-scanner, naming-convention, run-all
+.harness/manifest.json
+docs/MAP.md
+```
+
+### `templates/react-node/`
+
+```
+packages/
+├── shared/src/     # Shared types + Result/ApiError definitions (Layer 0)
+├── backend/src/
+│   ├── types/      # Re-exports from @app/shared
+│   ├── config/     # env.ts — Zod-validated env (Layer 1)
+│   ├── repository/ # In-memory store, swap for Prisma/Drizzle (Layer 2)
+│   ├── service/    # Business logic (Layer 3)
+│   └── routes/     # Express Router handlers (Runtime layer)
+└── frontend/src/
+    ├── services/   # api.ts — the only place fetch() is called
+    ├── App.tsx
+    └── main.tsx
+.harness/manifest.json
+```

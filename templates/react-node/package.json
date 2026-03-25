@@ -1,0 +1,19 @@
+{
+  "name": "react-node-template",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test",
+    "test:arch": "pnpm -F backend test:arch",
+    "entropy:check": "tsx scripts/entropy/run-all.ts"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.0",
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.2"
+  }
+}

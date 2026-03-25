@@ -1,0 +1,29 @@
+{
+  "harness": "1.0",
+  "role": "fullstack",
+  "techStack": {
+    "framework": "react-vite",
+    "language": "typescript",
+    "packageManager": "pnpm"
+  },
+  "layers": {
+    "types":      "packages/shared/src",
+    "config":     "packages/backend/src/config",
+    "repository": "packages/backend/src/repository",
+    "service":    ["packages/backend/src/service", "packages/frontend/src/services"],
+    "runtime":    "packages/backend/src/routes",
+    "ui":         ["packages/frontend/src/components", "packages/frontend/src/pages"],
+    "hooks":      "packages/frontend/src/hooks"
+  },
+  "contracts": [],
+  "peers": [],
+  "pillars": {
+    "contextEngineering":       true,
+    "architecturalConstraints": true,
+    "entropyManagement":        true
+  },
+  "agent": "both",
+  "ci": "github-actions",
+  "createdAt": "2026-03-26T00:00:00.000Z",
+  "updatedAt": "2026-03-26T00:00:00.000Z"
+}

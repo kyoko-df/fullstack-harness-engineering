@@ -1,0 +1,30 @@
+{
+  "name": "@app/backend",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/index.ts",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:arch": "vitest run src/tests/arch",
+    "start": "node dist/index.js",
+    "entropy:check": "tsx ../../scripts/entropy/run-all.ts"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@harness/structural-tests": "workspace:*",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.14.10",
+    "eslint": "^8.57.0",
+    "eslint-plugin-harness": "workspace:*",
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.2",
+    "vitest": "^2.0.3"
+  }
+}
