@@ -23,6 +23,10 @@
     "fs-extra": "^11.2.0",
     "ora": "^8.0.1"
   },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "devDependencies": {
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^20.14.10",

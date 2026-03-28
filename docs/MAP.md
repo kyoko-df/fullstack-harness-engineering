@@ -9,7 +9,7 @@
 |----------|-------|
 | Role | Monorepo — CLI Tool + Supporting Packages |
 | Tech Stack | TypeScript (ESM, NodeNext) + pnpm workspaces + Turborepo |
-| Last Updated | 2026-03-26 |
+| Last Updated | 2026-03-28 |
 
 ## Workspace Layout
 
@@ -23,7 +23,15 @@ fullstack-harness-engineering/
 ├── templates/              # Full project templates scaffolded by CLI
 │   ├── nextjs-fullstack/   # ✅ Next.js App Router + Prisma + layered architecture
 │   └── react-node/         # ✅ React/Vite + Express monorepo (pnpm workspaces)
-├── docs/                   # VitePress documentation site (Phase 4)
+├── docs/                   # ✅ VitePress documentation site
+│   ├── .vitepress/
+│   │   └── config.ts       # Site config (EN + zh-CN locales, sidebar, nav)
+│   ├── guide/              # EN — What is Harness, Getting Started, Concepts, Pillars, Multi-Repo
+│   ├── reference/          # EN — CLI commands reference
+│   ├── templates/          # EN — Template guides (nextjs-fullstack, react-node)
+│   ├── zh-CN/              # 中文 — 完整镜像英文结构
+│   ├── index.md            # EN landing page (hero + features)
+│   ├── tsconfig.json       # Docs TypeScript config
 │   └── MAP.md              # (this file)
 ├── shared/                 # Reference CI configs, hooks (Phase 3)
 ├── CLAUDE.md               # Agent instructions for this project
