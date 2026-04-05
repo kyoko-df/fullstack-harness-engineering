@@ -2,6 +2,8 @@ import type { ArchTest, ArchTestConfig, ArchTestResult } from './types.js';
 import { runLayerDependencyTest } from './layer-dependency.js';
 import { runImportRestrictionTest } from './import-restriction.js';
 import { runBarrelExportTest } from './barrel-export.js';
+import { runContractSyncTest } from './contract-sync.js';
+import { runNoCircularTest } from './no-circular.js';
 
 const registry: ArchTest[] = [];
 
@@ -55,12 +57,9 @@ export async function runSingleTest(
     case 'barrel-export':
       return runBarrelExportTest(name, config);
     case 'contract-sync':
+      return runContractSyncTest(name, config);
     case 'no-circular':
-      return {
-        name,
-        passed: true,
-        violations: [],
-      };
+      return runNoCircularTest(name, config);
     default: {
       const exhaustive: never = config.type;
       return { name, passed: true, violations: [] };

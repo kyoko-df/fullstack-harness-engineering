@@ -1,0 +1,27 @@
+#!/bin/sh
+# Harness Engineering — pre-commit hook
+# Ensures code passes lint and typecheck before committing.
+# Install: cp shared/hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+
+set -e
+
+echo "🔧 Harness pre-commit: running checks..."
+
+# Detect package manager
+if [ -f "pnpm-lock.yaml" ]; then
+  PM="pnpm"
+elif [ -f "yarn.lock" ]; then
+  PM="yarn"
+else
+  PM="npm run"
+fi
+
+# Type check
+echo "  → typecheck"
+$PM typecheck
+
+# Lint
+echo "  → lint"
+$PM lint
+
+echo "✅ Harness pre-commit checks passed."

@@ -24,6 +24,12 @@ export interface ArchTestConfig {
   rootDir?: string;
   /** Glob patterns to exclude from analysis */
   exclude?: string[];
+  /** Path to the generated client file (contract-sync) */
+  generatedClient?: string;
+  /** Path or URL to the contract spec source (contract-sync) */
+  contractSource?: string;
+  /** Glob patterns for entry points to scan (no-circular) */
+  entryPatterns?: string[];
 }
 
 export type ArchTestType =

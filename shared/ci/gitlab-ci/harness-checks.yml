@@ -1,0 +1,24 @@
+# Harness Engineering — GitLab CI Reference Config
+# Copy this into your project root as .gitlab-ci-harness.yml and include from .gitlab-ci.yml.
+# Or use `npx create-harness --inject` to auto-generate a tailored version.
+
+stages:
+  - test
+
+default:
+  cache:
+    paths:
+      - node_modules/
+
+architectural-constraints:
+  stage: test
+  script:
+    - pnpm install --frozen-lockfile
+    - pnpm lint
+    - pnpm test
+
+entropy-checks:
+  stage: test
+  script:
+    - pnpm install --frozen-lockfile
+    - pnpm entropy:check

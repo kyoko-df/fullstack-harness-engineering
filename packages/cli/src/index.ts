@@ -17,8 +17,9 @@ program
   .option('--role <role>', 'Project role: frontend | backend | contract | fullstack')
   .option('--contract <type>', 'Contract type: openapi | graphql | npm-package | none')
   .option('--contract-source <source>', 'Contract source URL, file path, or package name')
-  .action(async (path: string | undefined) => {
-    await runInject(path);
+  .option('--only <pillar>', 'Only generate a specific pillar: context | constraints | entropy')
+  .action(async (path: string | undefined, opts: { only?: string }) => {
+    await runInject(path, { only: opts.only as 'context' | 'constraints' | 'entropy' | undefined });
   });
 
 program
@@ -34,9 +35,9 @@ program
   .argument('[path]', 'Path to project (inject mode, defaults to current directory)')
   .option('--inject', 'Inject harness into an existing project')
   .option('--only <pillar>', 'Only generate a specific pillar: context | constraints | entropy')
-  .action(async (path: string | undefined, options: { inject?: boolean }) => {
+  .action(async (path: string | undefined, options: { inject?: boolean; only?: string }) => {
     if (options.inject || path) {
-      await runInject(path);
+      await runInject(path, { only: options.only as 'context' | 'constraints' | 'entropy' | undefined });
     } else {
       program.help();
     }

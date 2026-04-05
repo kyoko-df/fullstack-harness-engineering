@@ -1,0 +1,54 @@
+# Harness Engineering — GitHub Actions Reference Config
+# Copy this into your project's .github/workflows/ directory and customize.
+# Or use `npx create-harness --inject` to auto-generate a tailored version.
+
+name: Harness Checks
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  map-freshness:
+    name: Verify docs/MAP.md is up-to-date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check MAP.md exists
+        run: test -f docs/MAP.md || (echo "docs/MAP.md is missing" && exit 1)
+
+  architectural-constraints:
+    name: Architectural Constraints
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Run linter (layer violation checks)
+        run: pnpm lint
+      - name: Run structural tests
+        run: pnpm test
+
+  entropy-checks:
+    name: Entropy Management
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Run entropy checks
+        run: pnpm entropy:check

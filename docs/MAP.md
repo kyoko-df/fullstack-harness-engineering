@@ -9,7 +9,7 @@
 |----------|-------|
 | Role | Monorepo — CLI Tool + Supporting Packages |
 | Tech Stack | TypeScript (ESM, NodeNext) + pnpm workspaces + Turborepo |
-| Last Updated | 2026-03-28 |
+| Last Updated | 2026-04-05 |
 
 ## Workspace Layout
 
@@ -33,7 +33,7 @@ fullstack-harness-engineering/
 │   ├── index.md            # EN landing page (hero + features)
 │   ├── tsconfig.json       # Docs TypeScript config
 │   └── MAP.md              # (this file)
-├── shared/                 # Reference CI configs, hooks (Phase 3)
+├── shared/                 # Reference CI configs, git hooks
 ├── CLAUDE.md               # Agent instructions for this project
 ├── AGENTS.md               # Codex instructions for this project
 ├── package.json            # Root workspace package.json
@@ -74,9 +74,9 @@ The CLI entry point. The only package that writes to disk during interactive ses
 ```
 packages/cli/
 └── src/
-    ├── index.ts              # CLI entry (shebang, Commander.js setup)
+    ├── index.ts              # CLI entry (shebang, Commander.js setup, --only flag)
     ├── commands/
-    │   ├── inject.ts         # --inject flow: detect → prompt → generate → write manifest
+    │   ├── inject.ts         # --inject flow: detect → prompt → generate → write manifest (supports --only)
     │   └── create.ts         # create flow: select template → copySync → print next steps
     ├── prompts/
     │   └── index.ts          # @inquirer/prompts wrappers (typed prompt functions)
@@ -119,7 +119,9 @@ packages/structural-tests/
     ├── runner.test.ts
     ├── layer-dependency.ts   # Scans files for layer ordering violations
     ├── import-restriction.ts # Detects raw API calls outside the service layer
-    └── barrel-export.ts      # Checks that all module dirs expose an index.ts barrel
+    ├── barrel-export.ts      # Checks that all module dirs expose an index.ts barrel
+    ├── contract-sync.ts      # Validates generated API client exists and is in sync with contract
+    └── no-circular.ts        # DFS-based circular import dependency detection
 ```
 
 **Usage in a target project:**
@@ -194,5 +196,26 @@ packages/
     ├── services/   # api.ts — the only place fetch() is called
     ├── App.tsx
     └── main.tsx
+scripts/entropy/            # Entropy management checks
+├── doc-consistency.ts      # Verify docs/MAP.md matches actual dirs
+├── dead-code-scanner.ts    # Find exported symbols never imported
+├── naming-convention.ts    # Enforce file naming rules per layer
+└── run-all.ts              # Run all entropy checks
 .harness/manifest.json
+```
+
+### `shared/`
+
+Reference copies of CI configs and git hooks, not workspace packages.
+
+```
+shared/
+├── ci/
+│   ├── github-actions/
+│   │   └── harness-checks.yml   # GitHub Actions reference workflow
+│   └── gitlab-ci/
+│       └── harness-checks.yml   # GitLab CI reference config
+└── hooks/
+    ├── pre-commit               # Runs typecheck + lint before commit
+    └── commit-msg               # Enforces conventional commit format
 ```

@@ -21,7 +21,11 @@ import {
 import { generateContextFiles } from '../generators/context.js';
 import { generateCIFiles } from '../generators/ci.js';
 
-export async function runInject(targetPath?: string): Promise<void> {
+export interface InjectOptions {
+  only?: 'context' | 'constraints' | 'entropy';
+}
+
+export async function runInject(targetPath?: string, options?: InjectOptions): Promise<void> {
   const projectPath = resolve(targetPath ?? process.cwd());
 
   console.log(chalk.bold('\n🔧 Harness Engineering — Inject Mode\n'));
@@ -49,7 +53,17 @@ export async function runInject(targetPath?: string): Promise<void> {
   const role = await promptRole();
   const contracts = await promptContracts(role);
   const agent = await promptAgent();
-  const pillars = await promptPillars();
+  let pillars = await promptPillars();
+
+  // --only flag overrides pillar selection
+  if (options?.only) {
+    pillars = {
+      contextEngineering: options.only === 'context',
+      architecturalConstraints: options.only === 'constraints',
+      entropyManagement: options.only === 'entropy',
+    };
+    console.log(chalk.cyan(`  → --only ${options.only}: generating ${options.only} pillar only\n`));
+  }
   const ci = await promptCI();
 
   // Layer mapping
